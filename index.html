@@ -80,10 +80,9 @@ header p { margin: 6px 0 0; font-size: 13px; color: #9ca3af; }
 <a id="waBtn" class="wa" target="_blank">💬 Customer Service</a>
 <script>
 const API = "https://micky-data-hub-backend" + ".onrender.com";
-
 fetch(API + "/").catch(() => {});
 
-document.getElementById("waBtn").href = ["https:/", "wa.me", "233534456239?text=Hello%20Micky%20Data%20Hub"].join("/");
+document.getElementById("waBtn").href = "https://wa" + ".me/233534456239?text=Hello%20Micky%20Data%20Hub";
 
 const plans = {
   MTN: [
@@ -125,12 +124,18 @@ function draw() {
     const d = document.createElement("div");
     d.className = "card " + (m ? "mtn-t" : "tel-t");
     d.innerHTML = `<span class="badge ${m ? "m-b" : "t-b"}">${net}</span><div class="size">${x.s}</div><div class="price">GH₵ ${x.p.toFixed(2)}</div><div class="val">Non-Expiry</div>`;
-    d.onclick = () => { sel = x; document.getElementById("sum").innerText = `${net} ${x.s} — GH₵ ${x.p.toFixed(2)}`; document.getElementById("modal").classList.add("open"); };
+    d.onclick = () => {
+      sel = x;
+      document.getElementById("sum").innerText = `${net} ${x.s} — GH₵ ${x.p.toFixed(2)}`;
+      document.getElementById("modal").classList.add("open");
+    };
     g.appendChild(d);
   });
 }
 
-function closeM() { document.getElementById("modal").classList.remove("open"); }
+function closeM() {
+  document.getElementById("modal").classList.remove("open");
+}
 
 async function pay() {
   const phone = document.getElementById("phone").value.trim();
@@ -147,7 +152,7 @@ async function pay() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        email,
+        email: email,
         network: net,
         recipient_phone: phone,
         capacity: sel.c,
@@ -174,12 +179,17 @@ async function checkOrder() {
   const ref = document.getElementById("ref").value.trim();
   const box = document.getElementById("res");
   if (!ref) return alert("Enter your Paystack reference first.");
-  box.style.display = "block"; box.innerText = "Checking...";
+  box.style.display = "block";
+  box.innerText = "Checking...";
   try {
     const r = await fetch(API + "/order-status/" + encodeURIComponent(ref));
     const d = await r.json();
-    box.innerText = d.status === "DELIVERED" ? `✅ DELIVERED: ${d.network} ${d.capacity}GB to ${d.phone}` : `⏳ Status: ${d.status}`;
-  } catch (e) { box.innerText = "Server waking up—tap Check again in 10s."; }
+    box.innerText = d.status === "DELIVERED"
+      ? `✅ DELIVERED: ${d.network} ${d.capacity}GB to ${d.phone}`
+      : `⏳ Status: ${d.status}`;
+  } catch (e) {
+    box.innerText = "Server waking up—tap Check again in 10s.";
+  }
 }
 
 const urlParams = new URLSearchParams(window.location.search);
