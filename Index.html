@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Micky Data Hub — Instant MTN & Telecel Data</title>
+  <script src="https://paystack.co"></script>
+  <style>
+    :root {
+      --mtn-yellow: #ffcc00;
+      --mtn-text: #111111;
+      --telecel-red: #e60000;
+      --telecel-text: #ffffff;
+      --bg: #f4f6f9;
+      --card-bg: #ffffff;
+    }
+
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: #1f2937; padding-bottom: 80px; }
+
+    header {
+      background: #111827;
+      color: #fff;
+      padding: 20px 16px;
+      text-align: center;
+    }
+    header h1 { margin: 0; font-size: 22px; letter-spacing: 0.3px; }
+    header p { margin: 6px 0 0; font-size: 13px; color: #9ca3af; }
+    .delivery-pill {
+      display: inline-block;
+      margin-top: 10px;
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .container { max-width: 680px; margin: 20px auto; padding: 0 14px; }
+
+    /* Network Selector Tabs */
+    .network-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      padding: 15px;
+      border: 2px solid transparent;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+    .tab-btn.mtn.active {
+      background: var(--mtn-yellow);
+      color: var(--mtn-text);
+      border-color: #d9ad00;
+      transform: translateY(-2px);
+    }
+    .tab-btn.telecel.active {
+      background: var(--telecel-red);
+      color: var(--telecel-text);
+      border-color: #b30000;
+      transform: translateY(-2px);
+    }
+
+    /* Bundle Cards Grid */
+    .bundle-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    @media (min-width: 520px) {
+      .bundle-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .bundle-card {
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 16px 12px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      border: 2px solid #e5e7eb;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .bundle-card:hover { transform: translateY(-3px); box-shadow: 0 6px 14px rgba(0,0,0,0.1); }
+    .bundle-card.mtn-theme { border-top: 5px solid var(--mtn-yellow); }
+    .bundle-card.telecel-theme { border-top: 5px solid var(--telecel-red); }
+
+    .net-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+    .mtn-badge { background: #fef08a; color: #854d0e; }
+    .telecel-badge { background: #fee2e2; color: #991b1b; }
+
+    .data-size { font-size: 24px; font-weight: 800; margin: 2px 0; color: #111827; }
+    .data-price { font-size: 17px; font-weight: 700; color: #059669; margin: 6px 0 4px; }
+    .validity { font-size: 11px; color: #6b7280; }
+
+    /* Order Status Tracker Box */
+    .tracker-box {
+      background: #fff;
+      border-radius: 14px;
+      padding: 18px;
+      margin-top: 28px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      border: 1px solid #e5e7eb;
+    }
+    .tracker-box h3 { margin: 0 0 6px; font-size: 16px; }
+    .tracker-box p { margin: 0 0 12px; font-size: 13px; color: #6b7280; }
+    .tracker-row { display: flex; gap: 8px; }
+    .tracker-row input {
+      flex: 1; padding: 11px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px;
+    }
+    .tracker-row button {
+      padding: 11px 16px; border: none; border-radius: 8px;
+      background: #111827; color: #fff; font-weight: 700; cursor: pointer;
+    }
+    .tracker-result {
+      margin-top: 10px; font-size: 13px; font-weight: 700; display: none;
+      padding: 10px; border-radius: 8px; background: #f3f4f6;
+    }
+
+    /* Checkout Popup Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      width: 100%;
+      max-width: 400px;
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+    .modal h3 { margin: 0 0 6px; font-size: 18px; }
+    .modal-summary {
+      background: #f3f4f6;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .modal label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    .modal input {
+      width: 100%;
+      padding: 11px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 15px;
+      margin-bottom: 12px;
+    }
+    .modal-actions { display: flex; gap: 10px; }
+    .btn-cancel {
+      flex: 1; padding: 12px; border: none; border-radius: 8px;
+      background: #e5e7eb; font-weight: 700; cursor: pointer;
+    }
+    .btn-pay {
+      flex: 2; padding: 12px; border: none; border-radius: 8px;
+      background: #059669; color: #fff; font-weight: 700; font-size: 15px; cursor: pointer;
+    }
+
+    /* Floating WhatsApp Customer Service Button */
+    .whatsapp-float {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #25d366;
+      color: #fff;
+      text-decoration: none;
+      padding: 12px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 14px;
+      box-shadow: 0 4px 14px rgba(37, 211, 102, 0.4);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 40;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>⚡ Micky Data Hub</h1>
+    <p>Tap MTN or Telecel below • Automatic MoMo Delivery</p>
+    <span class="delivery-pill">● Auto-Delivery Active (1–5 Mins)</span>
+  </header>
+
+  <div class="container">
+    <!-- Network Buttons -->
+    <div class="network-tabs">
+      <button class="tab-btn mtn active" onclick="switchNetwork('MTN')">MTN Bundles</button>
+      <button class="tab-btn telecel" onclick="switchNetwork('TELECEL')">Telecel Bundles</button>
+    </div>
+
+    <!-- Bundle Cards Drop Here -->
+    <div id="bundleGrid" class="bundle-grid"></div>
+
+    <!-- Self-Service Order Tracker -->
+    <div class="tracker-box">
+      <h3>🔍 Track My Order</h3>
+      <p>Paste your Paystack payment reference to check bundle delivery status.</p>
+      <div class="tracker-row">
+        <input type="text" id="refInput" placeholder="e.g. T849201948..." />
+        <button onclick="checkOrderStatus()">Check</button>
+      </div>
+      <div id="trackerResult" class="tracker-result"></div>
+    </div>
+  </div>
+
+  <!-- Order Modal -->
+  <div id="orderModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>Complete Your Order</h3>
+      <div id="modalSummary" class="modal-summary"></div>
+
+      <label>Recipient Phone Number</label>
+      <input type="tel" id="recipientPhone" placeholder="e.g. 0244123456" maxlength="10" />
+
+      <label>Your Email (for Paystack receipt)</label>
+      <input type="email" id="buyerEmail" placeholder="you@example.com" />
+
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+        <button class="btn-pay" onclick="startPaystack()">Pay with MoMo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Customer Service WhatsApp Button -->
+  <a id="whatsappBtn" class="whatsapp-float" href="https://wa.me." target="_blank">
+    💬 Customer Service
+  </a>
+
+  <script>
+    const PAYSTACK_PUBLIC_KEY = "pk_test_2a93a5eea05ed481f7e3fc25c6e07c857c1f0ca7";
+    const BACKEND_URL = "https://onrender.com";
+
+    // Synchronized with server.js VERIFIED_PRICES & DataMart capacity format
+    const plans = {
+      MTN: [
+        { size: "1 GB",  capacity: "1",  price: 4.80,  validity: "Non-Expiry", plan_key: "MTN_1" },
+        { size: "2 GB",  capacity: "2",  price: 10.00, validity: "Non-Expiry", plan_key: "MTN_2" },
+        { size: "3 GB",  capacity: "3",  price: 15.00, validity: "Non-Expiry", plan_key: "MTN_3" },
+        { size: "4 GB",  capacity: "4",  price: 21.00, validity: "Non-Expiry", plan_key: "MTN_4" },
+        { size: "5 GB",  capacity: "5",  price: 25.50, validity: "Non-Expiry", plan_key: "MTN_5" },
+        { size: "6 GB",  capacity: "6",  price: 30.50, validity: "Non-Expiry", plan_key: "MTN_6" },
+        { size: "8 GB",  capacity: "8",  price: 40.00, validity: "Non-Expiry", plan_key: "MTN_8" },
+        { size: "10 GB", capacity: "10", price: 49.00, validity: "Non-Expiry", plan_key: "MTN_10" },
+        { size: "15 GB", capacity: "15", price: 72.00, validity: "Non-Expiry", plan_key: "MTN_15" },
+        { size: "20 GB", capacity: "20", price: 95.00, validity: "Non-Expiry", plan_key: "MTN_20" }
+      ],
+      TELECEL: [
+        { size: "1 GB",  capacity: "1",  price: 5.20,  validity: "Non-Expiry", plan_key: "TEL_1" },
+        { size: "2 GB",  capacity: "2",  price: 10.50, validity: "Non-Expiry", plan_key: "TEL_2" },
+        { size: "5 GB",  capacity: "5",  price: 24.00, validity: "Non-Expiry", plan_key: "TEL_5" },
+        { size: "10 GB", capacity: "10", price: 45.00, validity: "Non-Expiry", plan_key: "TEL_10" },
+        { size: "15 GB", capacity: "15", price: 64.00, validity: "Non-Expiry", plan_key: "TEL_15" },
+        { size: "20 GB", capacity: "20", price: 85.00, validity: "Non-Expiry", plan_key: "TEL_20" }
+      ]
+    };
+
