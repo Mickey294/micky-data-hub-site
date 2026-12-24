@@ -73,18 +73,12 @@ header p { margin: 6px 0 0; font-size: 13px; color: #9ca3af; }
     <input type="email" id="email" placeholder="you@example.com">
     <div class="acts">
       <button onclick="closeM()">Cancel</button>
-      <button class="pay" onclick="pay()">Pay with MoMo</button>
+      <button id="payBtn" class="pay" onclick="pay()">Pay with MoMo</button>
     </div>
   </div>
 </div>
 <a id="waBtn" class="wa" target="_blank">💬 Customer Service</a>
 <script>
-// Load Paystack inline script cleanly without URL truncation
-const psScript = document.createElement("script");
-psScript.src = "https://" + "js.paystack.co" + "/v1/inline.js";
-document.head.appendChild(psScript);
-
-const PK = "pk_test_2a93a5eea05ed481f7e3fc25c6e07c857c1f0ca7";
 const API = "https://" + "https://onrender.com";
 document.getElementById("waBtn").href = "https://" + "wa.me/233534456239?text=Hello%20Micky%20Data%20Hub";
 
@@ -135,27 +129,42 @@ function draw() {
 
 function closeM() { document.getElementById("modal").classList.remove("open"); }
 
-function pay() {
+async function pay() {
   const phone = document.getElementById("phone").value.trim();
   const email = document.getElementById("email").value.trim();
   if (phone.length < 10) return alert("Enter a valid 10-digit Ghana phone number.");
   if (!email.includes("@")) return alert("Enter a valid email address.");
-  if (typeof PaystackPop === "undefined") {
-    return alert("Paystack is still loading—please wait 2 seconds and tap Pay again.");
-  }
-  PaystackPop.setup({
-    key: PK,
-    email: email,
-    amount: Math.round(sel.p * 100),
-    currency: "GHS",
-    metadata: { network: net, recipient_phone: phone, capacity: sel.c, plan_key: sel.k },
-    callback: function(r) {
-      closeM();
-      document.getElementById("ref").value = r.reference;
-      alert("Payment Confirmed! Ref: " + r.reference);
-      checkOrder();
+
+  const btn = document.getElementById("payBtn");
+  btn.disabled = true;
+  btn.innerText = "Connecting to Paystack...";
+
+  try {
+    const res = await fetch(API + "/create-payment", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email,
+        network: net,
+        recipient_phone: phone,
+        capacity: sel.c,
+        plan_key: sel.k,
+        callback_url: window.location.href.split("?")[0]
+      })
+    });
+    const data = await res.json();
+    if (data.authorization_url) {
+      window.location.href = data.authorization_url;
+    } else {
+      alert("Error: " + (data.error || "Could not start payment."));
+      btn.disabled = false;
+      btn.innerText = "Pay with MoMo";
     }
-  }).openIframe();
+  } catch (e) {
+    alert("Server waking up—please tap Pay with MoMo again in 10 seconds.");
+    btn.disabled = false;
+    btn.innerText = "Pay with MoMo";
+  }
 }
 
 async function checkOrder() {
@@ -168,6 +177,14 @@ async function checkOrder() {
     const d = await r.json();
     box.innerText = d.status === "DELIVERED" ? `✅ DELIVERED: ${d.network} ${d.capacity}GB to ${d.phone}` : `⏳ Status: ${d.status}`;
   } catch (e) { box.innerText = "Server waking up—tap Check again in 10s."; }
+}
+
+// Auto-check order when returning from Paystack checkout
+const urlParams = new URLSearchParams(window.location.search);
+const returnedRef = urlParams.get("reference") || urlParams.get("trxref");
+if (returnedRef) {
+  document.getElementById("ref").value = returnedRef;
+  checkOrder();
 }
 draw();
 </script>
