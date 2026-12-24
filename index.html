@@ -413,6 +413,18 @@ body {
   min-height: 16px;
   color: #38bdf8;
 }
+.pay-status {
+  display: none;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  color: #bae6fd;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 9px 12px;
+  border-radius: 10px;
+  margin-bottom: 10px;
+  text-align: center;
+}
 .acts { display: flex; gap: 10px; margin-top: 8px; }
 .acts button, .acts a {
   flex: 1;
@@ -427,6 +439,7 @@ body {
 }
 .cancel-btn { background: #334155; color: #ffffff; }
 .pay { background: #10b981; color: #ffffff; flex: 2 !important; }
+.pay:disabled { opacity: 0.75; cursor: not-allowed; }
 .info-list {
   margin: 12px 0 16px;
   padding-left: 18px;
@@ -564,6 +577,7 @@ body {
     <div id="carrierHint" class="carrier-hint"></div>
     <label for="email">Your Email</label>
     <input type="email" id="email" placeholder="you@example.com">
+    <div id="payStatus" class="pay-status"></div>
     <div class="acts">
       <button class="cancel-btn" onclick="closeM()">Cancel</button>
       <button id="payBtn" class="pay" onclick="pay()">Pay with MoMo</button>
@@ -588,7 +602,10 @@ body {
 
 <script>
 const API = "https://micky-data-hub-backend.onrender.com";
-fetch(API + "/").catch(function() {});
+function wakeServer() {
+  fetch(API + "/", { mode: "no-cors" }).catch(function() {});
+}
+wakeServer();
 
 const WA = "https://wa.me/233534456239";
 document.getElementById("navWa").href = WA + "?text=Hello%20Micky%20Data%20Hub";
@@ -697,7 +714,7 @@ const plans = {
   ]
 };
 
-var net = "MTN", sel = null;
+var net = "MTN", sel = null, payAbort = null;
 
 function setNet(n) {
   net = n;
@@ -721,9 +738,11 @@ function draw() {
       '<div class="price-val">' + x.p.toFixed(2) + '</div>' +
       '<div class="buy-btn">Buy Now</div>';
     d.onclick = function() {
+      wakeServer();
       sel = x;
       document.getElementById("sum").innerText = net + " " + x.s + " — GH₵ " + x.p.toFixed(2);
       document.getElementById("carrierHint").innerText = "";
+      document.getElementById("payStatus").style.display = "none";
       document.getElementById("modal").classList.add("open");
     };
     g.appendChild(d);
@@ -753,7 +772,25 @@ function detectPrefix() {
 }
 
 function closeM() {
+  if (payAbort) {
+    payAbort.abort();
+    payAbort = null;
+  }
+  var btn = document.getElementById("payBtn");
+  btn.disabled = false;
+  btn.innerText = "Pay with MoMo";
+  document.getElementById("payStatus").style.display = "none";
   document.getElementById("modal").classList.remove("open");
+}
+
+function fetchWithTimeout(url, options, ms) {
+  var controller = new AbortController();
+  payAbort = controller;
+  var timer = setTimeout(function() { controller.abort(); }, ms);
+  options.signal = controller.signal;
+  return fetch(url, options).finally(function() {
+    clearTimeout(timer);
+  });
 }
 
 async function pay() {
@@ -763,34 +800,54 @@ async function pay() {
   if (email.indexOf("@") === -1) return alert("Enter a valid email address.");
 
   var btn = document.getElementById("payBtn");
+  var statusBox = document.getElementById("payStatus");
   btn.disabled = true;
-  btn.innerText = "Connecting to Paystack...";
+  btn.innerText = "Connecting...";
+  statusBox.style.display = "block";
+  statusBox.innerText = "Connecting to Paystack... Please wait.";
 
-  try {
-    var res = await fetch(API + "/create-payment", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        email: email,
-        network: net,
-        recipient_phone: phone,
-        capacity: sel.c,
-        plan_key: sel.k,
-        callback_url: window.location.href.split("?")[0]
-      })
-    });
-    var data = await res.json();
-    if (data.authorization_url) {
-      window.location.href = data.authorization_url;
-    } else {
-      alert("Paystack Error: " + (data.error || "Could not start payment."));
-      btn.disabled = false;
-      btn.innerText = "Pay with MoMo";
+  var payload = JSON.stringify({
+    email: email,
+    network: net,
+    recipient_phone: phone,
+    capacity: sel.c,
+    plan_key: sel.k,
+    callback_url: window.location.href.split("?")[0]
+  });
+
+  for (var attempt = 1; attempt <= 3; attempt++) {
+    if (!document.getElementById("modal").classList.contains("open")) return;
+    if (attempt > 1) {
+      btn.innerText = "Waking server (" + attempt + "/3)...";
+      statusBox.innerText = "⏳ Server waking up from sleep—retrying automatically (may take 30s)...";
     }
-  } catch (e) {
-    alert("Server waking up—please tap Pay with MoMo again in 10 seconds.");
-    btn.disabled = false;
-    btn.innerText = "Pay with MoMo";
+    try {
+      var res = await fetchWithTimeout(API + "/create-payment", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: payload
+      }, 25000);
+      var data = await res.json();
+      if (data.authorization_url) {
+        statusBox.innerText = "✅ Redirecting to Paystack...";
+        window.location.href = data.authorization_url;
+        return;
+      } else {
+        alert("Paystack Error: " + (data.error || "Could not start payment."));
+        btn.disabled = false;
+        btn.innerText = "Pay with MoMo";
+        statusBox.style.display = "none";
+        return;
+      }
+    } catch (e) {
+      if (!document.getElementById("modal").classList.contains("open")) return;
+      if (attempt === 3) {
+        alert("Server took too long to respond. Please check your internet connection and tap Pay with MoMo again.");
+        btn.disabled = false;
+        btn.innerText = "Pay with MoMo";
+        statusBox.style.display = "none";
+      }
+    }
   }
 }
 
@@ -800,7 +857,7 @@ async function checkOrder() {
   if (!ref) return alert("Enter your Paystack reference first.");
   document.getElementById("trackBody").classList.add("open");
   box.style.display = "block";
-  box.innerText = "Checking...";
+  box.innerText = "Checking (server may take 30s to wake up)...";
   try {
     var r = await fetch(API + "/order-status/" + encodeURIComponent(ref));
     var d = await r.json();
@@ -808,7 +865,7 @@ async function checkOrder() {
       ? "✅ DELIVERED: " + d.network + " " + d.capacity + "GB to " + d.phone
       : "⏳ Status: " + d.status;
   } catch (e) {
-    box.innerText = "Server waking up—tap Check again in 10s.";
+    box.innerText = "Server waking up—tap Check again in 15 seconds.";
   }
 }
 
