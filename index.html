@@ -46,7 +46,7 @@ header p { margin: 6px 0 0; font-size: 13px; color: #9ca3af; }
 <header>
   <h1>⚡ Micky Data Hub</h1>
   <p>Tap MTN or Telecel below • Automatic MoMo Delivery</p>
-  <span class="pill">● Auto-Delivery Active (1–5 Mins)</span>
+  <span class="pill">● Auto-Delivery Active (1–4 Hours)</span>
 </header>
 <div class="wrap">
   <div class="tabs">
@@ -79,8 +79,11 @@ header p { margin: 6px 0 0; font-size: 13px; color: #9ca3af; }
 </div>
 <a id="waBtn" class="wa" target="_blank">💬 Customer Service</a>
 <script>
-const API = "https://" + "https://onrender.com";
-document.getElementById("waBtn").href = "https://" + "wa.me/233534456239?text=Hello%20Micky%20Data%20Hub";
+const API = "https://onrender.com";
+// Wake up Render server immediately when customer opens page
+fetch(API + "/").catch(() => {});
+
+document.getElementById("waBtn").href = "https://wa.me";
 
 const plans = {
   MTN: [
@@ -156,7 +159,7 @@ async function pay() {
     if (data.authorization_url) {
       window.location.href = data.authorization_url;
     } else {
-      alert("Error: " + (data.error || "Could not start payment."));
+      alert("Paystack Error: " + (data.error || "Could not start payment."));
       btn.disabled = false;
       btn.innerText = "Pay with MoMo";
     }
@@ -179,7 +182,6 @@ async function checkOrder() {
   } catch (e) { box.innerText = "Server waking up—tap Check again in 10s."; }
 }
 
-// Auto-check order when returning from Paystack checkout
 const urlParams = new URLSearchParams(window.location.search);
 const returnedRef = urlParams.get("reference") || urlParams.get("trxref");
 if (returnedRef) {
@@ -190,4 +192,3 @@ draw();
 </script>
 </body>
 </html>
-
