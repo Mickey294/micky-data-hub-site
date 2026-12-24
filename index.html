@@ -1,286 +1,167 @@
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Micky Data Hub — Instant MTN & Telecel Data</title>
-  <script src="https://paystack.co"></script>
-  <style>
-    :root {
-      --mtn-yellow: #ffcc00;
-      --mtn-text: #111111;
-      --telecel-red: #e60000;
-      --telecel-text: #ffffff;
-      --bg: #f4f6f9;
-      --card-bg: #ffffff;
-    }
-
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; }
-    body { margin: 0; background: var(--bg); color: #1f2937; padding-bottom: 80px; }
-
-    header {
-      background: #111827;
-      color: #fff;
-      padding: 20px 16px;
-      text-align: center;
-    }
-    header h1 { margin: 0; font-size: 22px; letter-spacing: 0.3px; }
-    header p { margin: 6px 0 0; font-size: 13px; color: #9ca3af; }
-    .delivery-pill {
-      display: inline-block;
-      margin-top: 10px;
-      background: rgba(16, 185, 129, 0.18);
-      color: #34d399;
-      font-size: 12px;
-      font-weight: 700;
-      padding: 4px 12px;
-      border-radius: 999px;
-    }
-
-    .container { max-width: 680px; margin: 20px auto; padding: 0 14px; }
-
-    /* Network Selector Tabs */
-    .network-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-    .tab-btn {
-      padding: 15px;
-      border: 2px solid transparent;
-      border-radius: 12px;
-      font-size: 16px;
-      font-weight: 800;
-      cursor: pointer;
-      transition: transform 0.15s, box-shadow 0.15s;
-      background: #fff;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
-    }
-    .tab-btn.mtn.active {
-      background: var(--mtn-yellow);
-      color: var(--mtn-text);
-      border-color: #d9ad00;
-      transform: translateY(-2px);
-    }
-    .tab-btn.telecel.active {
-      background: var(--telecel-red);
-      color: var(--telecel-text);
-      border-color: #b30000;
-      transform: translateY(-2px);
-    }
-
-    /* Bundle Cards Grid */
-    .bundle-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-    }
-    @media (min-width: 520px) {
-      .bundle-grid { grid-template-columns: repeat(3, 1fr); }
-    }
-
-    .bundle-card {
-      background: var(--card-bg);
-      border-radius: 12px;
-      padding: 16px 12px;
-      text-align: center;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-      border: 2px solid #e5e7eb;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .bundle-card:hover { transform: translateY(-3px); box-shadow: 0 6px 14px rgba(0,0,0,0.1); }
-    .bundle-card.mtn-theme { border-top: 5px solid var(--mtn-yellow); }
-    .bundle-card.telecel-theme { border-top: 5px solid var(--telecel-red); }
-
-    .net-badge {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      margin-bottom: 8px;
-      text-transform: uppercase;
-    }
-    .mtn-badge { background: #fef08a; color: #854d0e; }
-    .telecel-badge { background: #fee2e2; color: #991b1b; }
-
-    .data-size { font-size: 24px; font-weight: 800; margin: 2px 0; color: #111827; }
-    .data-price { font-size: 17px; font-weight: 700; color: #059669; margin: 6px 0 4px; }
-    .validity { font-size: 11px; color: #6b7280; }
-
-    /* Order Status Tracker Box */
-    .tracker-box {
-      background: #fff;
-      border-radius: 14px;
-      padding: 18px;
-      margin-top: 28px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-      border: 1px solid #e5e7eb;
-    }
-    .tracker-box h3 { margin: 0 0 6px; font-size: 16px; }
-    .tracker-box p { margin: 0 0 12px; font-size: 13px; color: #6b7280; }
-    .tracker-row { display: flex; gap: 8px; }
-    .tracker-row input {
-      flex: 1; padding: 11px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px;
-    }
-    .tracker-row button {
-      padding: 11px 16px; border: none; border-radius: 8px;
-      background: #111827; color: #fff; font-weight: 700; cursor: pointer;
-    }
-    .tracker-result {
-      margin-top: 10px; font-size: 13px; font-weight: 700; display: none;
-      padding: 10px; border-radius: 8px; background: #f3f4f6;
-    }
-
-    /* Checkout Popup Modal */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.55);
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: #fff;
-      width: 100%;
-      max-width: 400px;
-      border-radius: 14px;
-      padding: 20px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-    }
-    .modal h3 { margin: 0 0 6px; font-size: 18px; }
-    .modal-summary {
-      background: #f3f4f6;
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 700;
-      margin-bottom: 14px;
-    }
-    .modal label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
-    .modal input {
-      width: 100%;
-      padding: 11px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      font-size: 15px;
-      margin-bottom: 12px;
-    }
-    .modal-actions { display: flex; gap: 10px; }
-    .btn-cancel {
-      flex: 1; padding: 12px; border: none; border-radius: 8px;
-      background: #e5e7eb; font-weight: 700; cursor: pointer;
-    }
-    .btn-pay {
-      flex: 2; padding: 12px; border: none; border-radius: 8px;
-      background: #059669; color: #fff; font-weight: 700; font-size: 15px; cursor: pointer;
-    }
-
-    /* Floating WhatsApp Customer Service Button */
-    .whatsapp-float {
-      position: fixed;
-      bottom: 18px;
-      right: 18px;
-      background: #25d366;
-      color: #fff;
-      text-decoration: none;
-      padding: 12px 18px;
-      border-radius: 999px;
-      font-weight: 800;
-      font-size: 14px;
-      box-shadow: 0 4px 14px rgba(37, 211, 102, 0.4);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      z-index: 40;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Micky Data Hub — MTN & Telecel</title>
+<script src="https://paystack.co"></script>
+<style>
+* { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+body { margin: 0; background: #f4f6f9; color: #1f2937; padding-bottom: 80px; }
+header { background: #111827; color: #fff; padding: 20px 16px; text-align: center; }
+header h1 { margin: 0; font-size: 22px; }
+header p { margin: 6px 0 0; font-size: 13px; color: #9ca3af; }
+.pill { display: inline-block; margin-top: 8px; background: #065f46; color: #34d399; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px; }
+.wrap { max-width: 680px; margin: 20px auto; padding: 0 14px; }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+.tab { padding: 15px; border: 2px solid transparent; border-radius: 12px; font-size: 16px; font-weight: 800; cursor: pointer; background: #fff; }
+.tab.mtn.active { background: #ffcc00; color: #111; border-color: #d9ad00; }
+.tab.telecel.active { background: #e60000; color: #fff; border-color: #b30000; }
+.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.card { background: #fff; border-radius: 12px; padding: 16px 12px; text-align: center; border: 2px solid #e5e7eb; cursor: pointer; }
+.card.mtn-t { border-top: 5px solid #ffcc00; }
+.card.tel-t { border-top: 5px solid #e60000; }
+.badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; margin-bottom: 6px; }
+.m-b { background: #fef08a; color: #854d0e; }
+.t-b { background: #fee2e2; color: #991b1b; }
+.size { font-size: 24px; font-weight: 800; color: #111827; }
+.price { font-size: 17px; font-weight: 700; color: #059669; margin: 4px 0; }
+.val { font-size: 11px; color: #6b7280; }
+.box { background: #fff; border-radius: 14px; padding: 16px; margin-top: 24px; border: 1px solid #e5e7eb; }
+.row { display: flex; gap: 8px; margin-top: 10px; }
+.row input { flex: 1; padding: 11px; border: 1px solid #d1d5db; border-radius: 8px; }
+.row button { padding: 11px 16px; border: none; border-radius: 8px; background: #111827; color: #fff; font-weight: 700; }
+.res { margin-top: 10px; font-size: 13px; font-weight: 700; display: none; padding: 10px; border-radius: 8px; background: #f3f4f6; }
+.modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+.modal-bg.open { display: flex; }
+.modal { background: #fff; width: 100%; max-width: 400px; border-radius: 14px; padding: 20px; }
+.sum { background: #f3f4f6; padding: 10px; border-radius: 8px; font-weight: 700; margin: 10px 0 14px; }
+.modal input { width: 100%; padding: 11px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px; margin: 4px 0 12px; }
+.acts { display: flex; gap: 10px; }
+.acts button { flex: 1; padding: 12px; border: none; border-radius: 8px; font-weight: 700; }
+.pay { background: #059669; color: #fff; flex: 2 !important; }
+.wa { position: fixed; bottom: 18px; right: 18px; background: #25d366; color: #fff; text-decoration: none; padding: 12px 18px; border-radius: 999px; font-weight: 800; font-size: 14px; }
+</style>
 </head>
 <body>
-
-  <header>
-    <h1>⚡ Micky Data Hub</h1>
-    <p>Tap MTN or Telecel below • Automatic MoMo Delivery</p>
-    <span class="delivery-pill">● Auto-Delivery Active (1–5 Mins)</span>
-  </header>
-
-  <div class="container">
-    <!-- Network Buttons -->
-    <div class="network-tabs">
-      <button class="tab-btn mtn active" onclick="switchNetwork('MTN')">MTN Bundles</button>
-      <button class="tab-btn telecel" onclick="switchNetwork('TELECEL')">Telecel Bundles</button>
+<header>
+  <h1>⚡ Micky Data Hub</h1>
+  <p>Tap MTN or Telecel below • Automatic MoMo Delivery</p>
+  <span class="pill">● Auto-Delivery Active (1–5 Mins)</span>
+</header>
+<div class="wrap">
+  <div class="tabs">
+    <button class="tab mtn active" onclick="setNet('MTN')">MTN Bundles</button>
+    <button class="tab telecel" onclick="setNet('TELECEL')">Telecel Bundles</button>
+  </div>
+  <div id="grid" class="grid"></div>
+  <div class="box">
+    <strong>🔍 Track My Order</strong>
+    <div class="row">
+      <input type="text" id="ref" placeholder="Paste Paystack reference...">
+      <button onclick="checkOrder()">Check</button>
     </div>
-
-    <!-- Bundle Cards Drop Here -->
-    <div id="bundleGrid" class="bundle-grid"></div>
-
-    <!-- Self-Service Order Tracker -->
-    <div class="tracker-box">
-      <h3>🔍 Track My Order</h3>
-      <p>Paste your Paystack payment reference to check bundle delivery status.</p>
-      <div class="tracker-row">
-        <input type="text" id="refInput" placeholder="e.g. T849201948..." />
-        <button onclick="checkOrderStatus()">Check</button>
-      </div>
-      <div id="trackerResult" class="tracker-result"></div>
+    <div id="res" class="res"></div>
+  </div>
+</div>
+<div id="modal" class="modal-bg">
+  <div class="modal">
+    <strong>Complete Your Order</strong>
+    <div id="sum" class="sum"></div>
+    <label>Recipient Phone Number</label>
+    <input type="tel" id="phone" placeholder="0244123456" maxlength="10">
+    <label>Your Email</label>
+    <input type="email" id="email" placeholder="you@example.com">
+    <div class="acts">
+      <button onclick="closeM()">Cancel</button>
+      <button class="pay" onclick="pay()">Pay with MoMo</button>
     </div>
   </div>
+</div>
+<a id="waBtn" class="wa" target="_blank">💬 Customer Service</a>
+<script>
+const PK = "pk_test_2a93a5eea05ed481f7e3fc25c6e07c857c1f0ca7";
+const API = "https://" + "https://onrender.com";
+document.getElementById("waBtn").href = "https://" + "wa.me/233534456239?text=Hello%20Micky%20Data%20Hub";
 
-  <!-- Order Modal -->
-  <div id="orderModal" class="modal-backdrop">
-    <div class="modal">
-      <h3>Complete Your Order</h3>
-      <div id="modalSummary" class="modal-summary"></div>
+const plans = {
+  MTN: [
+    { s: "1 GB", c: "1", p: 5.50, k: "MTN_1" },
+    { s: "2 GB", c: "2", p: 11.00, k: "MTN_2" },
+    { s: "3 GB", c: "3", p: 16.00, k: "MTN_3" },
+    { s: "4 GB", c: "4", p: 21.00, k: "MTN_4" },
+    { s: "5 GB", c: "5", p: 25.50, k: "MTN_5" },
+    { s: "6 GB", c: "6", p: 30.50, k: "MTN_6" },
+    { s: "8 GB", c: "8", p: 40.00, k: "MTN_8" },
+    { s: "10 GB", c: "10", p: 49.00, k: "MTN_10" },
+    { s: "15 GB", c: "15", p: 72.00, k: "MTN_15" },
+    { s: "20 GB", c: "20", p: 95.00, k: "MTN_20" }
+  ],
+  TELECEL: [
+    { s: "1 GB", c: "1", p: 5.20, k: "TEL_1" },
+    { s: "2 GB", c: "2", p: 10.50, k: "TEL_2" },
+    { s: "5 GB", c: "5", p: 24.00, k: "TEL_5" },
+    { s: "10 GB", c: "10", p: 45.00, k: "TEL_10" },
+    { s: "15 GB", c: "15", p: 64.00, k: "TEL_15" },
+    { s: "20 GB", c: "20", p: 85.00, k: "TEL_20" }
+  ]
+};
 
-      <label>Recipient Phone Number</label>
-      <input type="tel" id="recipientPhone" placeholder="e.g. 0244123456" maxlength="10" />
+let net = "MTN", sel = null;
 
-      <label>Your Email (for Paystack receipt)</label>
-      <input type="email" id="buyerEmail" placeholder="you@example.com" />
+function setNet(n) {
+  net = n;
+  document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+  document.querySelector(".tab." + n.toLowerCase()).classList.add("active");
+  draw();
+}
 
-      <div class="modal-actions">
-        <button class="btn-cancel" onclick="closeModal()">Cancel</button>
-        <button class="btn-pay" onclick="startPaystack()">Pay with MoMo</button>
-      </div>
-    </div>
-  </div>
+function draw() {
+  const g = document.getElementById("grid");
+  g.innerHTML = "";
+  const m = net === "MTN";
+  plans[net].forEach(x => {
+    const d = document.createElement("div");
+    d.className = "card " + (m ? "mtn-t" : "tel-t");
+    d.innerHTML = `<span class="badge ${m ? "m-b" : "t-b"}">${net}</span><div class="size">${x.s}</div><div class="price">GH₵ ${x.p.toFixed(2)}</div><div class="val">Non-Expiry</div>`;
+    d.onclick = () => { sel = x; document.getElementById("sum").innerText = `${net} ${x.s} — GH₵ ${x.p.toFixed(2)}`; document.getElementById("modal").classList.add("open"); };
+    g.appendChild(d);
+  });
+}
 
-  <!-- Customer Service WhatsApp Button -->
-  <a id="whatsappBtn" class="whatsapp-float" href="https://wa.me." target="_blank">
-    💬 Customer Service
-  </a>
+function closeM() { document.getElementById("modal").classList.remove("open"); }
 
-  <script>
-    const PAYSTACK_PUBLIC_KEY = "pk_test_2a93a5eea05ed481f7e3fc25c6e07c857c1f0ca7";
-    const BACKEND_URL = "https://onrender.com";
+function pay() {
+  const phone = document.getElementById("phone").value.trim();
+  const email = document.getElementById("email").value.trim();
+  if (phone.length < 10) return alert("Enter a valid 10-digit Ghana phone number.");
+  if (!email.includes("@")) return alert("Enter a valid email address.");
+  PaystackPop.setup({
+    key: PK, email: email, amount: Math.round(sel.p * 100), currency: "GHS",
+    metadata: { network: net, recipient_phone: phone, capacity: sel.c, plan_key: sel.k },
+    callback: function(r) {
+      closeM();
+      document.getElementById("ref").value = r.reference;
+      alert("Payment Confirmed! Ref: " + r.reference);
+      checkOrder();
+    }
+  }).openIframe();
+}
 
-    // Synchronized with server.js VERIFIED_PRICES & DataMart capacity format
-    const plans = {
-      MTN: [
-        { size: "1 GB",  capacity: "1",  price: 4.80,  validity: "Non-Expiry", plan_key: "MTN_1" },
-        { size: "2 GB",  capacity: "2",  price: 10.00, validity: "Non-Expiry", plan_key: "MTN_2" },
-        { size: "3 GB",  capacity: "3",  price: 15.00, validity: "Non-Expiry", plan_key: "MTN_3" },
-        { size: "4 GB",  capacity: "4",  price: 21.00, validity: "Non-Expiry", plan_key: "MTN_4" },
-        { size: "5 GB",  capacity: "5",  price: 25.50, validity: "Non-Expiry", plan_key: "MTN_5" },
-        { size: "6 GB",  capacity: "6",  price: 30.50, validity: "Non-Expiry", plan_key: "MTN_6" },
-        { size: "8 GB",  capacity: "8",  price: 40.00, validity: "Non-Expiry", plan_key: "MTN_8" },
-        { size: "10 GB", capacity: "10", price: 49.00, validity: "Non-Expiry", plan_key: "MTN_10" },
-        { size: "15 GB", capacity: "15", price: 72.00, validity: "Non-Expiry", plan_key: "MTN_15" },
-        { size: "20 GB", capacity: "20", price: 95.00, validity: "Non-Expiry", plan_key: "MTN_20" }
-      ],
-      TELECEL: [
-        { size: "1 GB",  capacity: "1",  price: 5.20,  validity: "Non-Expiry", plan_key: "TEL_1" },
-        { size: "2 GB",  capacity: "2",  price: 10.50, validity: "Non-Expiry", plan_key: "TEL_2" },
-        { size: "5 GB",  capacity: "5",  price: 24.00, validity: "Non-Expiry", plan_key: "TEL_5" },
-        { size: "10 GB", capacity: "10", price: 45.00, validity: "Non-Expiry", plan_key: "TEL_10" },
-        { size: "15 GB", capacity: "15", price: 64.00, validity: "Non-Expiry", plan_key: "TEL_15" },
-        { size: "20 GB", capacity: "20", price: 85.00, validity: "Non-Expiry", plan_key: "TEL_20" }
-      ]
-    };
-
+async function checkOrder() {
+  const ref = document.getElementById("ref").value.trim();
+  const box = document.getElementById("res");
+  if (!ref) return alert("Enter your Paystack reference first.");
+  box.style.display = "block"; box.innerText = "Checking...";
+  try {
+    const r = await fetch(API + "/order-status/" + encodeURIComponent(ref));
+    const d = await r.json();
+    box.innerText = d.status === "DELIVERED" ? `✅ DELIVERED: ${d.network} ${d.capacity}GB to ${d.phone}` : `⏳ Status: ${d.status}`;
+  } catch (e) { box.innerText = "Server waking up—tap Check again in 10s."; }
+}
+draw();
+</script>
+</body>
+</html>
