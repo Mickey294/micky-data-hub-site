@@ -1,5 +1,4 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -83,8 +82,8 @@ header p { margin: 6px 0 0; font-size: 13px; color: #9ca3af; }
 <a id="waBtn" class="wa" target="_blank">💬 Customer Service</a>
 <script>
 const PK = "pk_test_2a93a5eea05ed481f7e3fc25c6e07c857c1f0ca7";
-const API = "https://" + "https://onrender.com";
-document.getElementById("waBtn").href = "https://" + "wa.me/233534456239?text=Hello%20Micky%20Data%20Hub";
+const API = "https://onrender.com";
+document.getElementById("waBtn").href = "https://wa.me";
 
 const plans = {
   MTN: [
@@ -138,8 +137,14 @@ function pay() {
   const email = document.getElementById("email").value.trim();
   if (phone.length < 10) return alert("Enter a valid 10-digit Ghana phone number.");
   if (!email.includes("@")) return alert("Enter a valid email address.");
+  if (typeof PaystackPop === "undefined") {
+    return alert("Paystack is still loading—please check your internet and tap Pay again.");
+  }
   PaystackPop.setup({
-    key: PK, email: email, amount: Math.round(sel.p * 100), currency: "GHS",
+    key: PK,
+    email: email,
+    amount: Math.round(sel.p * 100),
+    currency: "GHS",
     metadata: { network: net, recipient_phone: phone, capacity: sel.c, plan_key: sel.k },
     callback: function(r) {
       closeM();
@@ -165,3 +170,4 @@ draw();
 </script>
 </body>
 </html>
+
