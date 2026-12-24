@@ -79,11 +79,10 @@ header p { margin: 6px 0 0; font-size: 13px; color: #9ca3af; }
 </div>
 <a id="waBtn" class="wa" target="_blank">💬 Customer Service</a>
 <script>
-const API = "https://onrender.com";
-// Wake up Render server immediately when customer opens page
+const API = ["https:/", "https://onrender.com"].join("/");
 fetch(API + "/").catch(() => {});
 
-document.getElementById("waBtn").href = "https://wa.me";
+document.getElementById("waBtn").href = ["https:/", "wa.me", "233534456239?text=Hello%20Micky%20Data%20Hub"].join("/");
 
 const plans = {
   MTN: [
