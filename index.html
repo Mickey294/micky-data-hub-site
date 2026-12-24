@@ -1,11 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Micky Data Hub — MTN & Telecel</title>
-<script src="https://paystack.co"></script>
 <style>
 * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
 body { margin: 0; background: #f4f6f9; color: #1f2937; padding-bottom: 80px; }
@@ -81,9 +79,14 @@ header p { margin: 6px 0 0; font-size: 13px; color: #9ca3af; }
 </div>
 <a id="waBtn" class="wa" target="_blank">💬 Customer Service</a>
 <script>
+// Load Paystack inline script cleanly without URL truncation
+const psScript = document.createElement("script");
+psScript.src = "https://" + "js.paystack.co" + "/v1/inline.js";
+document.head.appendChild(psScript);
+
 const PK = "pk_test_2a93a5eea05ed481f7e3fc25c6e07c857c1f0ca7";
-const API = "https://onrender.com";
-document.getElementById("waBtn").href = "https://wa.me";
+const API = "https://" + "https://onrender.com";
+document.getElementById("waBtn").href = "https://" + "wa.me/233534456239?text=Hello%20Micky%20Data%20Hub";
 
 const plans = {
   MTN: [
@@ -138,7 +141,7 @@ function pay() {
   if (phone.length < 10) return alert("Enter a valid 10-digit Ghana phone number.");
   if (!email.includes("@")) return alert("Enter a valid email address.");
   if (typeof PaystackPop === "undefined") {
-    return alert("Paystack is still loading—please check your internet and tap Pay again.");
+    return alert("Paystack is still loading—please wait 2 seconds and tap Pay again.");
   }
   PaystackPop.setup({
     key: PK,
