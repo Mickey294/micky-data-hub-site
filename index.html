@@ -79,7 +79,8 @@ header p { margin: 6px 0 0; font-size: 13px; color: #9ca3af; }
 </div>
 <a id="waBtn" class="wa" target="_blank">💬 Customer Service</a>
 <script>
-const API = ["https:/", "https://onrender.com"].join("/");
+const API = "https://micky-data-hub-backend" + ".onrender.com";
+
 fetch(API + "/").catch(() => {});
 
 document.getElementById("waBtn").href = ["https:/", "wa.me", "233534456239?text=Hello%20Micky%20Data%20Hub"].join("/");
