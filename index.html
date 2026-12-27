@@ -1447,3 +1447,94 @@ window.onPhoneInput = async () => {
 };
 })();
 </script>
+<!-- MICKY EXPRESS: paste at the very end of your page -->
+<style>
+.speed{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.speed button{background:#1c1936;color:#fff;border:3px solid transparent;border-radius:20px;padding:13px;text-align:left;font:inherit;font-weight:800;cursor:pointer}
+.speed small{display:block;font-weight:600;color:#aaa6cc;margin-top:3px}
+.speed button.on{border-color:var(--net,#facc15)}
+.card.sold{opacity:.45;pointer-events:none}
+</style>
+<script>
+(function(){
+const $ = id => document.getElementById(id);
+const make = list => list.map(([g, p]) => ({s: g + "GB", c: String(g), p: p, k: "MTN_" + g}));
+let speed = "standard", stock = true, ready = false;
+
+const standard = plans.MTN.concat(make([[25,105],[30,126],[40,168],[50,210]]));
+const express = make([[1,6],[2,12],[3,18],[4,24],[5,30],[6,36],[8,48],[10,60],[15,90],[20,120],[25,150],[30,180],[40,240],[50,300]])
+  .map(x => Object.assign(x, {express: true}));
+
+const box = document.createElement("div");
+box.className = "speed";
+$("grid").before(box);
+
+function paint(){
+  box.style.display = ready && net === "MTN" ? "grid" : "none";
+  box.innerHTML =
+    '<button data-s="standard" class="' + (speed === "standard" ? "on" : "") + '">Standard<small>' + (stock ? "Lower price, takes longer" : "Out of stock") + '</small></button>' +
+    '<button data-s="express" class="' + (speed === "express" ? "on" : "") + '">⚡ Express<small>Instant delivery</small></button>';
+  const sold = net === "MTN" && speed === "standard" && !stock;
+  document.querySelectorAll("#grid .card").forEach(c => {
+    c.classList.toggle("sold", sold);
+    if (sold) c.querySelector(".buy-btn").textContent = "Out of stock";
+  });
+}
+const oldDraw = window.draw;
+window.draw = () => { oldDraw(); paint(); };
+
+function choose(s){
+  speed = s;
+  plans.MTN = s === "express" ? express : standard;
+  window.draw();
+}
+box.onclick = e => {
+  const b = e.target.closest("[data-s]");
+  if (b) choose(b.dataset.s);
+};
+
+// Express: check the number before the confirm screen
+const oldConfirm = window.goToConfirm;
+window.goToConfirm = async () => {
+  if (sel.express) {
+    const btn = $("reviewBtn");
+    btn.disabled = true;
+    btn.textContent = "Checking number...";
+    let result;
+    try {
+      const r = await fetch(API + "/express-check/" + $("phone").value.trim() + "?capacity=" + sel.c);
+      result = await r.json();
+    } catch (e) {
+      result = {eligible: false, message: "Could not check the number. Please try again."};
+    }
+    btn.disabled = false;
+    btn.textContent = "Review & Confirm →";
+    if (!result.eligible) return alert(result.message || result.error || "Express is not available for this number.");
+  }
+  oldConfirm();
+  if (sel.express) $("rPkg").textContent += " ⚡ Express";
+};
+
+// Tell the backend when the order is Express
+const realFetch = window.fetch.bind(window);
+window.fetch = (url, options) => {
+  if (String(url).endsWith("/create-payment") && sel && sel.express) {
+    const body = JSON.parse(options.body);
+    body.express = true;
+    options.body = JSON.stringify(body);
+  }
+  return realFetch(url, options);
+};
+
+// Only switch on once the new backend answers
+function connect(tries){
+  realFetch(API + "/").then(r => r.json()).then(d => {
+    if (!("standard_mtn_open" in d)) return;
+    ready = true;
+    stock = d.standard_mtn_open;
+    choose(stock ? "standard" : "express");
+  }).catch(() => { if (tries > 0) setTimeout(() => connect(tries - 1), 8000); });
+}
+connect(6);
+})();
+</script>
