@@ -78,7 +78,7 @@ label{display:block;font-size:13px;font-weight:700;margin-top:10px}
     <div class="row" style="align-items:center;margin:0"><b id="sum" style="font-size:19px"></b><button onclick="closeM()" style="flex:0 0 46px" aria-label="Close">✕</button></div>
     <label>Number receiving the data<input type="tel" id="phone" maxlength="10" inputmode="numeric" placeholder="0244123456" oninput="onPhone()"></label>
     <div class="msg" id="hint"></div>
-    <label>SIM / MoMo registered name<input type="text" id="regName" placeholder="Fills in automatically if found" oninput="autoName='';ready()"></label>
+    <label>SIM / MoMo registered name (optional)<input type="text" id="regName" placeholder="Type the name if it doesn’t appear" oninput="autoName='';ready()"></label>
     <label>Email (optional)<input type="email" id="email" placeholder="For your receipt"></label>
     <div class="warn">⚠️ Check the number and name. Wrong-number orders can’t be refunded. New numbers may need verification first, so start with 1GB.</div>
     <label class="terms"><input type="checkbox" id="agree" checked onchange="ready()"><span>I accept the terms: this number has no airtime or bundle debt, and wrong-number orders are not refunded.</span></label>
@@ -110,7 +110,7 @@ const NETS = {
     p:{1:4,2:7.9,5:19.2,10:37.8,15:56.2,20:74.5} }
 };
 
-let net = "MTN", gb = 1, cooldown = 0, autoName = "", busy = false;
+let expressOn = false, net = "MTN", gb = 1, cooldown = 0, autoName = "", busy = false;
 const total = () => Number((NETS[net].p[gb] * 1.0198).toFixed(2));
 
 function draw() {
@@ -118,7 +118,7 @@ function draw() {
   document.documentElement.style.setProperty("--n", n.color);
   document.documentElement.style.setProperty("--on", n.on);
   $("note").textContent = n.note;
-  $("tabs").innerHTML = Object.keys(NETS).map(k => `<button class="${k === net ? "on" : ""}" onclick="net='${k}';draw()">${NETS[k].label}</button>`).join("");
+  $("tabs").innerHTML = Object.keys(NETS).filter(k => k !== "MTN_EXPRESS" || expressOn).map(k => `<button class="${k === net ? "on" : ""}" onclick="net='${k}';draw()">${NETS[k].label}</button>`).join("");
   $("grid").innerHTML = Object.keys(n.p).map(c => `<button class="sim" onclick="openBuy(${c})"><i class="chip"></i><b>${c}GB</b><span>GHC ${n.p[c].toFixed(2)}</span></button>`).join("");
 }
 
@@ -132,7 +132,7 @@ function openBuy(c) {
 function closeM() { $("modal").classList.remove("open"); }
 
 function ready() {
-  const ok = /^0\d{9}$/.test($("phone").value) && $("regName").value.trim().length >= 2 && $("agree").checked && !busy;
+  const ok = /^0\d{9}$/.test($("phone").value) && $("agree").checked && !busy;
   $("payBtn").disabled = !ok;
   $("payBtn").textContent = busy ? "Connecting to Paystack…" : `Pay GHC ${total().toFixed(2)}`;
 }
@@ -208,6 +208,11 @@ function shareStore() {
 }
 
 draw();
+// Express tab appears only while DataMart has it switched on
+fetch(API + "/express-status").then(r => r.json()).then(d => {
+  expressOn = d.enabled === true;
+  draw();
+}).catch(() => {});
 const q = new URLSearchParams(location.search);
 const back = q.get("reference") || q.get("trxref");
 if (back) { $("ref").value = back; checkOrder(); $("track").scrollIntoView(); }
