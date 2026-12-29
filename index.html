@@ -3,50 +3,473 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071a3b">
 <title>Micky Data Hub — Cheap Data Bundles in Ghana</title>
+
 <style>
-:root{--bg:#eef3f8;--card:#fff;--ink:#0c1b33;--mut:#5b6b82;--line:#d7e0ea;--navy:#0b1f44;--go:#087f4b;--n:#ffcc00;--on:#1d1600}
-*{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);padding-bottom:90px}
-.wrap{max-width:560px;margin:auto;padding:14px}
-header{background:var(--navy);color:#fff;border-radius:0 0 28px 28px;padding:18px}
-.top{display:flex;justify-content:space-between;align-items:center;max-width:528px;margin:auto;font-weight:800}
-.top a{color:#fff;background:#128c4a;padding:8px 14px;border-radius:99px;text-decoration:none;font-size:13px}
-header h1{max-width:528px;margin:22px auto 6px;font-size:30px;line-height:1.1}
-header p{max-width:528px;margin:auto;color:#c5d4ee}
-button,.btn{font-size:15px;font-weight:700;border:0;border-radius:14px;padding:13px;cursor:pointer;text-align:center;text-decoration:none;background:#e3eaf3;color:var(--ink)}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
-.tabs button.on{background:var(--n);color:var(--on);box-shadow:0 0 0 2px var(--ink) inset}
-#note{color:var(--mut);font-size:13px;margin:4px 2px 12px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-/* Bundles drawn as SIM cards */
-.sim{background:linear-gradient(145deg,rgba(255,255,255,.35),transparent 45%),var(--n);color:var(--on);border-radius:14px;clip-path:polygon(0 0,76% 0,100% 22%,100% 100%,0 100%);padding:14px;text-align:left;min-height:150px}
-.chip{display:block;width:34px;height:26px;border-radius:6px;background:linear-gradient(90deg,transparent 31%,#8a6a1c 32% 35%,transparent 36% 64%,#8a6a1c 65% 68%,transparent 69%),linear-gradient(#0000 47%,#8a6a1c 48% 53%,#0000 54%),linear-gradient(135deg,#fbe7a1,#c79a35);border:1px solid #8a6a1c}
-.sim b{display:block;font-size:32px;margin-top:10px}
-.sim span{font-size:15px}
-.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:14px}
-.row{display:flex;gap:8px;margin-top:8px}
-.row>*{flex:1}
-input[type=text],input[type=tel],input[type=email]{width:100%;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:12px;margin-top:5px;background:#fff;color:var(--ink)}
-.modal{display:none;position:fixed;inset:0;background:rgba(5,14,32,.7);z-index:9;align-items:flex-end;justify-content:center}
-.modal.open{display:flex}
-.sheet{background:#fff;width:100%;max-width:480px;max-height:94vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px;animation:up .25s}
-@keyframes up{from{transform:translateY(60px)}}
-label{display:block;font-size:13px;font-weight:700;margin-top:10px}
-.msg{font-size:13px;margin-top:6px;color:var(--mut)}
-.msg.bad{color:#b3261e;font-weight:700}
-.warn{background:#fff4d6;border-radius:12px;padding:10px;font-size:13px;margin-top:10px;line-height:1.45}
-.terms{display:flex;gap:8px;font-weight:500;line-height:1.4}
-#payBtn{width:100%;margin-top:12px;background:var(--go);color:#fff;font-size:17px}
-#payBtn:disabled{opacity:.45}
-.wa{position:fixed;right:16px;bottom:16px;background:#128c4a;color:#fff;border-radius:99px;padding:14px 18px;text-decoration:none;font-weight:800}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+:root {
+  --bg:#f1f5fb;
+  --card:#ffffff;
+  --ink:#10213d;
+  --mut:#718096;
+  --line:#e1e8f0;
+  --navy:#071a3b;
+  --go:#08a05b;
+  --n:#ffcc00;
+  --on:#1d1600;
+}
+
+* {
+  box-sizing:border-box;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+
+html { scroll-behavior:smooth; }
+
+body {
+  margin:0;
+  background:
+    radial-gradient(circle at 10% 15%,rgba(37,99,235,.06),transparent 30%),
+    radial-gradient(circle at 90% 45%,rgba(16,185,129,.05),transparent 30%),
+    var(--bg);
+  color:var(--ink);
+  padding-bottom:100px;
+}
+
+.wrap { max-width:560px; margin:auto; padding:16px; }
+
+/* PREMIUM HEADER */
+header {
+  position:relative;
+  overflow:hidden;
+  background:
+    radial-gradient(circle at 90% 10%,rgba(39,117,255,.35),transparent 35%),
+    radial-gradient(circle at 5% 100%,rgba(0,200,150,.15),transparent 35%),
+    linear-gradient(135deg,#06152f,#102e61 65%,#123e70);
+  color:white;
+  border-radius:0 0 32px 32px;
+  padding:24px 20px 38px;
+  box-shadow:0 12px 35px rgba(7,26,59,.18);
+}
+
+header::before {
+  content:"";
+  position:absolute;
+  width:190px;
+  height:190px;
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:50%;
+  right:-65px;
+  top:65px;
+  box-shadow:0 0 0 25px rgba(255,255,255,.025),0 0 0 50px rgba(255,255,255,.02);
+  pointer-events:none;
+}
+
+header::after {
+  content:"⚡";
+  position:absolute;
+  right:35px;
+  bottom:30px;
+  font-size:75px;
+  opacity:.09;
+  transform:rotate(-15deg);
+  pointer-events:none;
+}
+
+.top {
+  position:relative;
+  z-index:1;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  max-width:528px;
+  margin:auto;
+  font-weight:850;
+  font-size:17px;
+}
+
+.top a {
+  color:white;
+  background:linear-gradient(135deg,#10b981,#047857);
+  padding:10px 17px;
+  border-radius:99px;
+  text-decoration:none;
+  font-size:13px;
+  box-shadow:0 5px 15px rgba(16,185,129,.25);
+  transition:.25s;
+}
+
+.top a:hover { transform:translateY(-3px); }
+
+header h1 {
+  position:relative;
+  z-index:1;
+  max-width:528px;
+  margin:34px auto 12px;
+  font-size:clamp(29px,7vw,38px);
+  line-height:1.12;
+  font-weight:850;
+  letter-spacing:-.8px;
+}
+
+header p {
+  position:relative;
+  z-index:1;
+  max-width:528px;
+  margin:auto;
+  color:#c5d7f3;
+  font-size:14px;
+  line-height:1.7;
+}
+
+/* BUTTONS */
+button,.btn {
+  font-size:14px;
+  font-weight:750;
+  border:1px solid transparent;
+  border-radius:14px;
+  padding:13px;
+  cursor:pointer;
+  text-align:center;
+  text-decoration:none;
+  background:#e8eef7;
+  color:var(--ink);
+  transition:transform .2s,box-shadow .2s,background .2s;
+}
+
+button:active,.btn:active { transform:scale(.97); }
+
+/* NETWORK TABS */
+.tabs {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-bottom:12px;
+}
+
+.tabs button {
+  background:white;
+  border:1px solid var(--line);
+  padding:15px 8px;
+  border-radius:15px;
+  font-weight:800;
+  box-shadow:0 3px 10px rgba(15,35,65,.035);
+}
+
+.tabs button:hover {
+  border-color:var(--n);
+  transform:translateY(-2px);
+}
+
+.tabs button.on {
+  background:linear-gradient(135deg,var(--n),#ffe889);
+  color:var(--on);
+  border-color:transparent;
+  box-shadow:0 6px 18px rgba(0,0,0,.10);
+}
+
+#note {
+  color:var(--mut);
+  font-size:13px;
+  margin:5px 3px 15px;
+  line-height:1.5;
+}
+
+/* BUNDLE GRID */
+.grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:13px;
+}
+
+/* PREMIUM SIM CARDS */
+.sim {
+  position:relative;
+  overflow:hidden;
+  background:
+    radial-gradient(circle at 90% 10%,rgba(255,255,255,.35),transparent 35%),
+    linear-gradient(145deg,rgba(255,255,255,.25),transparent 45%),
+    var(--n);
+  color:var(--on);
+  border-radius:19px;
+  clip-path:none;
+  padding:17px;
+  text-align:left;
+  min-height:158px;
+  box-shadow:0 8px 20px rgba(15,35,65,.10),inset 0 1px 0 rgba(255,255,255,.4);
+  transition:transform .25s,box-shadow .25s;
+}
+
+.sim::after {
+  content:"";
+  position:absolute;
+  width:95px;
+  height:95px;
+  border:1px solid rgba(0,0,0,.08);
+  border-radius:50%;
+  right:-35px;
+  bottom:-40px;
+  box-shadow:0 0 0 12px rgba(255,255,255,.08);
+  pointer-events:none;
+}
+
+.sim:hover {
+  transform:translateY(-5px);
+  box-shadow:0 14px 28px rgba(15,35,65,.17);
+}
+
+.sim:active { transform:scale(.96); }
+
+.chip {
+  display:block;
+  width:37px;
+  height:29px;
+  border-radius:7px;
+  background:
+    linear-gradient(90deg,transparent 31%,#8a6a1c 32% 35%,transparent 36% 64%,#8a6a1c 65% 68%,transparent 69%),
+    linear-gradient(#0000 47%,#8a6a1c 48% 53%,#0000 54%),
+    linear-gradient(135deg,#fbe7a1,#c79a35);
+  border:1px solid #8a6a1c;
+  box-shadow:0 3px 7px rgba(0,0,0,.10);
+}
+
+.sim b {
+  position:relative;
+  z-index:1;
+  display:block;
+  font-size:32px;
+  margin-top:13px;
+  font-weight:900;
+  letter-spacing:-1px;
+}
+
+.sim span {
+  position:relative;
+  z-index:1;
+  display:inline-block;
+  font-size:14px;
+  font-weight:800;
+  margin-top:3px;
+}
+
+/* GENERAL CARDS */
+.box {
+  position:relative;
+  background:rgba(255,255,255,.95);
+  border:1px solid rgba(220,230,241,.9);
+  border-radius:21px;
+  padding:19px;
+  margin-top:17px;
+  box-shadow:0 7px 24px rgba(15,35,65,.055);
+}
+
+.box > b {
+  display:block;
+  font-size:16px;
+  font-weight:850;
+  margin-bottom:12px;
+  color:#10213d;
+}
+
+.row { display:flex; gap:9px; margin-top:10px; }
+.row > * { flex:1; }
+
+/* INPUTS */
+input[type=text],input[type=tel],input[type=email] {
+  width:100%;
+  font-size:15px;
+  padding:14px;
+  border:1.5px solid var(--line);
+  border-radius:13px;
+  margin-top:6px;
+  background:#f8fafd;
+  color:var(--ink);
+  outline:none;
+  transition:.2s;
+}
+
+input:focus {
+  border-color:#2563eb;
+  background:white;
+  box-shadow:0 0 0 4px rgba(37,99,235,.08);
+}
+
+/* MARKETPLACE BUTTONS */
+.box .btn {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:#f1f5fb;
+  border:1px solid #e1e8f0;
+  min-height:47px;
+  font-size:13px;
+}
+
+.box .btn:hover {
+  background:#e7efff;
+  border-color:#b8cdf7;
+  transform:translateY(-3px);
+}
+
+#shareBtn {
+  width:100%;
+  background:linear-gradient(135deg,#102e61,#1d4f91);
+  color:white;
+  box-shadow:0 5px 15px rgba(16,46,97,.15);
+}
+
+/* PAYMENT MODAL */
+.modal {
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(3,12,30,.75);
+  backdrop-filter:blur(7px);
+  -webkit-backdrop-filter:blur(7px);
+  z-index:9;
+  align-items:flex-end;
+  justify-content:center;
+}
+
+.modal.open { display:flex; }
+
+.sheet {
+  background:linear-gradient(180deg,#ffffff,#f8faff);
+  width:100%;
+  max-width:480px;
+  max-height:94vh;
+  overflow:auto;
+  border-radius:27px 27px 0 0;
+  padding:23px;
+  box-shadow:0 -10px 50px rgba(0,0,0,.18);
+  animation:up .3s ease-out;
+}
+
+@keyframes up {
+  from { transform:translateY(80px); opacity:.5; }
+  to { transform:translateY(0); opacity:1; }
+}
+
+.sheet::before {
+  content:"";
+  display:block;
+  width:42px;
+  height:5px;
+  border-radius:99px;
+  background:#d6dfeb;
+  margin:-10px auto 20px;
+}
+
+label {
+  display:block;
+  font-size:13px;
+  font-weight:750;
+  margin-top:15px;
+  color:#263954;
+}
+
+.msg {
+  font-size:13px;
+  margin-top:7px;
+  color:var(--mut);
+  line-height:1.5;
+}
+
+.msg.bad { color:#b3261e; font-weight:750; }
+
+.warn {
+  background:linear-gradient(135deg,#fff8df,#fff0c2);
+  border:1px solid #f6df9e;
+  color:#72500a;
+  border-radius:14px;
+  padding:13px;
+  font-size:12px;
+  margin-top:14px;
+  line-height:1.6;
+}
+
+.terms {
+  display:flex;
+  gap:10px;
+  font-weight:500;
+  line-height:1.5;
+  align-items:flex-start;
+  color:#53647b;
+}
+
+.terms input { flex-shrink:0; margin-top:3px; }
+
+#payBtn {
+  width:100%;
+  margin-top:18px;
+  background:linear-gradient(135deg,#079b59,#047443);
+  color:white;
+  font-size:17px;
+  padding:17px;
+  border-radius:15px;
+  box-shadow:0 7px 18px rgba(8,127,75,.20);
+}
+
+#payBtn:hover:not(:disabled) {
+  transform:translateY(-2px);
+  box-shadow:0 10px 22px rgba(8,127,75,.27);
+}
+
+#payBtn:disabled { opacity:.45; box-shadow:none; }
+
+/* FLOATING WHATSAPP SUPPORT */
+.wa {
+  position:fixed;
+  right:17px;
+  bottom:18px;
+  background:linear-gradient(135deg,#16c875,#078548);
+  color:white;
+  border-radius:99px;
+  padding:15px 21px;
+  text-decoration:none;
+  font-weight:850;
+  font-size:14px;
+  box-shadow:0 7px 25px rgba(0,150,80,.30);
+  z-index:8;
+  transition:.25s;
+  animation:float 3s ease-in-out infinite;
+}
+
+.wa:hover { transform:translateY(-4px); }
+
+@keyframes float {
+  0%,100% { box-shadow:0 7px 25px rgba(0,150,80,.25); }
+  50% { box-shadow:0 7px 30px rgba(0,150,80,.48); }
+}
+
+/* RESPONSIVE DESIGN */
+@media(max-width:380px) {
+  .wrap { padding:12px; }
+  header h1 { font-size:28px; }
+  .sim { min-height:145px; padding:13px; }
+  .sim b { font-size:28px; }
+  .box { padding:14px; }
+  .box .btn { font-size:11px; }
+}
+
+/* ACCESSIBILITY */
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    animation:none!important;
+    transition:none!important;
+    scroll-behavior:auto!important;
+  }
+}
 </style>
 </head>
+
 <body>
+
 <header>
-  <div class="top"><span>⚡ Micky Data Hub</span><a data-wa="Hello Micky Data Hub">Support</a></div>
+  <div class="top">
+    <span>⚡ Micky Data Hub</span>
+    <a data-wa="Hello Micky Data Hub">Support</a>
+  </div>
   <h1>Data on your line in a few taps</h1>
   <p>Pick a bundle, type the number and pay with MoMo or card.</p>
 </header>
@@ -58,7 +481,10 @@ label{display:block;font-size:13px;font-weight:700;margin-top:10px}
 
   <div class="box" id="track">
     <b>📦 Track your order</b>
-    <div class="row"><input type="text" id="ref" placeholder="Paystack reference"><button onclick="checkOrder()" style="flex:0 0 90px">Check</button></div>
+    <div class="row">
+      <input type="text" id="ref" placeholder="Paystack reference">
+      <button onclick="checkOrder()" style="flex:0 0 90px">Check</button>
+    </div>
     <div class="msg" id="res"></div>
   </div>
 
@@ -69,19 +495,45 @@ label{display:block;font-size:13px;font-weight:700;margin-top:10px}
       <a class="btn" data-wa="Hello, I want to register as a Data Agent">👤 Agent</a>
       <a class="btn" data-wa="Hello, I want to place a Bulk Data Order">📦 Bulk</a>
     </div>
-    <div class="row"><button onclick="shareStore()" id="shareBtn">🔗 Share this store</button></div>
+    <div class="row">
+      <button onclick="shareStore()" id="shareBtn">🔗 Share this store</button>
+    </div>
   </div>
 </main>
 
 <div class="modal" id="modal">
   <div class="sheet">
-    <div class="row" style="align-items:center;margin:0"><b id="sum" style="font-size:19px"></b><button onclick="closeM()" style="flex:0 0 46px" aria-label="Close">✕</button></div>
-    <label>Number receiving the data<input type="tel" id="phone" maxlength="10" inputmode="numeric" placeholder="0244123456" oninput="onPhone()"></label>
+    <div class="row" style="align-items:center;margin:0">
+      <b id="sum" style="font-size:19px"></b>
+      <button onclick="closeM()" style="flex:0 0 46px" aria-label="Close">✕</button>
+    </div>
+
+    <label>
+      Number receiving the data
+      <input type="tel" id="phone" maxlength="10" inputmode="numeric" placeholder="0244123456" oninput="onPhone()">
+    </label>
+
     <div class="msg" id="hint"></div>
-    <label>SIM / MoMo registered name (optional)<input type="text" id="regName" placeholder="Type the name if it doesn’t appear" oninput="autoName='';ready()"></label>
-    <label>Email (optional)<input type="email" id="email" placeholder="For your receipt"></label>
-    <div class="warn">⚠️ Check the number and name. Wrong-number orders can’t be refunded. New numbers may need verification first, so start with 1GB.</div>
-    <label class="terms"><input type="checkbox" id="agree" checked onchange="ready()"><span>I accept the terms: this number has no airtime or bundle debt, and wrong-number orders are not refunded.</span></label>
+
+    <label>
+      SIM / MoMo registered name (optional)
+      <input type="text" id="regName" placeholder="Type the name if it doesn’t appear" oninput="autoName='';ready()">
+    </label>
+
+    <label>
+      Email (optional)
+      <input type="email" id="email" placeholder="For your receipt">
+    </label>
+
+    <div class="warn">
+      ⚠️ Check the number and name. Wrong-number orders can’t be refunded. New numbers may need verification first, so start with 1GB.
+    </div>
+
+    <label class="terms">
+      <input type="checkbox" id="agree" checked onchange="ready()">
+      <span>I accept the terms: this number has no airtime or bundle debt, and wrong-number orders are not refunded.</span>
+    </label>
+
     <div class="msg" id="fee"></div>
     <div class="msg bad" id="err" role="alert"></div>
     <button id="payBtn" onclick="pay()" disabled></button>
@@ -95,31 +547,70 @@ const API = "https://micky-data-hub-backend.onrender.com";
 const FALLBACK_EMAIL = "frim4130@gmail.com";
 const WA = "https://wa.me/233534456239?text=";
 const $ = id => document.getElementById(id);
-fetch(API + "/", { mode: "no-cors" }).catch(() => {});
-document.querySelectorAll("[data-wa]").forEach(a => { a.href = WA + encodeURIComponent(a.dataset.wa); a.target = "_blank"; });
+
+fetch(API + "/", { mode:"no-cors" }).catch(() => {});
+
+document.querySelectorAll("[data-wa]").forEach(a => {
+  a.href = WA + encodeURIComponent(a.dataset.wa);
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+});
 
 // Keep these prices the same as OFFICIAL_PRICES in the backend
 const NETS = {
-  MTN: { label:"MTN", color:"#ffcc00", on:"#1d1600", pre:["024","025","053","054","055","059"], note:"Regular MTN delivery.",
-    p:{1:4.5,2:8.9,3:13.2,4:17.5,5:21.8,6:26,8:34.5,10:43,15:64,20:85} },
-  MTN_EXPRESS: { label:"MTN Express ⚡", color:"#ff9d00", on:"#1d1000", pre:["024","025","053","054","055","059"], note:"Faster delivery. We check your number is eligible before you’re charged.",
-    p:{1:6.2,2:12.2,5:29.5,10:58,50:285,100:565} },
-  TELECEL: { label:"Telecel", color:"#c8102e", on:"#fff", pre:["020","050"], note:"Telecel bundles.",
-    p:{1:4.1,2:8.1,5:19.8,10:39,15:58,20:77} },
-  AIRTELTIGO: { label:"AirtelTigo", color:"#1457c4", on:"#fff", pre:["026","027","056","057"], note:"AirtelTigo bundles.",
-    p:{1:4,2:7.9,5:19.2,10:37.8,15:56.2,20:74.5} }
+  MTN: {
+    label:"MTN",
+    color:"#ffcc00",
+    on:"#1d1600",
+    pre:["024","025","053","054","055","059"],
+    note:"Regular MTN delivery.",
+    p:{1:4.5,2:8.9,3:13.2,4:17.5,5:21.8,6:26,8:34.5,10:43,15:64,20:85}
+  },
+  MTN_EXPRESS: {
+    label:"MTN Express ⚡",
+    color:"#ff9d00",
+    on:"#1d1000",
+    pre:["024","025","053","054","055","059"],
+    note:"Faster delivery. We check your number is eligible before you’re charged.",
+    p:{1:6.2,2:12.2,5:29.5,10:58,50:285,100:565}
+  },
+  TELECEL: {
+    label:"Telecel",
+    color:"#c8102e",
+    on:"#fff",
+    pre:["020","050"],
+    note:"Telecel bundles.",
+    p:{1:4.1,2:8.1,5:19.8,10:39,15:58,20:77}
+  },
+  AIRTELTIGO: {
+    label:"AirtelTigo",
+    color:"#1457c4",
+    on:"#fff",
+    pre:["026","027","056","057"],
+    note:"AirtelTigo bundles.",
+    p:{1:4,2:7.9,5:19.2,10:37.8,15:56.2,20:74.5}
+  }
 };
 
 let expressOn = false, net = "MTN", gb = 1, cooldown = 0, autoName = "", busy = false;
+
 const total = () => Number((NETS[net].p[gb] * 1.0198).toFixed(2));
 
 function draw() {
   const n = NETS[net];
+
   document.documentElement.style.setProperty("--n", n.color);
   document.documentElement.style.setProperty("--on", n.on);
   $("note").textContent = n.note;
-  $("tabs").innerHTML = Object.keys(NETS).filter(k => k !== "MTN_EXPRESS" || expressOn).map(k => `<button class="${k === net ? "on" : ""}" onclick="net='${k}';draw()">${NETS[k].label}</button>`).join("");
-  $("grid").innerHTML = Object.keys(n.p).map(c => `<button class="sim" onclick="openBuy(${c})"><i class="chip"></i><b>${c}GB</b><span>GHC ${n.p[c].toFixed(2)}</span></button>`).join("");
+
+  $("tabs").innerHTML = Object.keys(NETS)
+    .filter(k => k !== "MTN_EXPRESS" || expressOn)
+    .map(k => `<button class="${k === net ? "on" : ""}" onclick="net='${k}';draw()">${NETS[k].label}</button>`)
+    .join("");
+
+  $("grid").innerHTML = Object.keys(n.p)
+    .map(c => `<button class="sim" onclick="openBuy(${c})"><i class="chip"></i><b>${c}GB</b><span>GHC ${n.p[c].toFixed(2)}</span></button>`)
+    .join("");
 }
 
 function openBuy(c) {
@@ -129,7 +620,10 @@ function openBuy(c) {
   $("modal").classList.add("open");
   onPhone();
 }
-function closeM() { $("modal").classList.remove("open"); }
+
+function closeM() {
+  $("modal").classList.remove("open");
+}
 
 function ready() {
   const ok = /^0\d{9}$/.test($("phone").value) && $("agree").checked && !busy;
@@ -140,82 +634,144 @@ function ready() {
 async function onPhone() {
   const v = $("phone").value = $("phone").value.replace(/\D/g, "");
   const asked = net;
+
   cooldown = 0;
   $("err").textContent = "";
+
   if (autoName && $("regName").value === autoName) $("regName").value = "";
   autoName = "";
+
   $("hint").className = "msg";
-  $("hint").textContent = v.length < 3 ? "" : NETS[net].pre.includes(v.slice(0,3)) ? "✓ Number matches this network" : "Check that this number is on the network you picked";
+  $("hint").textContent = v.length < 3
+    ? ""
+    : NETS[net].pre.includes(v.slice(0,3))
+      ? "✓ Number matches this network"
+      : "Check that this number is on the network you picked";
+
   ready();
+
   if (v.length !== 10) return;
+
   try {
     const d = await (await fetch(`${API}/check-number/${v}?network=${asked}`)).json();
+
     if ($("phone").value !== v || net !== asked) return;
+
     if (d.name && !$("regName").value) $("regName").value = autoName = d.name;
   } catch (e) {}
+
   ready();
 }
 
 async function pay() {
   const typed = $("email").value.trim();
   const email = /^\S+@\S+\.\S+$/.test(typed) ? typed : FALLBACK_EMAIL;
-  busy = true; ready();
+
+  busy = true;
+  ready();
   $("err").textContent = "";
+
   try {
     const stop = new AbortController();
-    setTimeout(() => stop.abort(), 60000); // the server can take a while to wake
+    setTimeout(() => stop.abort(), 60000);
+
     const res = await fetch(API + "/create-payment", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      signal: stop.signal,
-      body: JSON.stringify({ email, network: net, recipient_phone: $("phone").value,
-        recipient_name: $("regName").value.trim().toUpperCase(), capacity: String(gb),
-        plan_key: `${net}_${gb}`, callback_url: location.href.split(/[?#]/)[0] })
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      signal:stop.signal,
+      body:JSON.stringify({
+        email,
+        network:net,
+        recipient_phone:$("phone").value,
+        recipient_name:$("regName").value.trim().toUpperCase(),
+        capacity:String(gb),
+        plan_key:`${net}_${gb}`,
+        callback_url:location.href.split(/[?#]/)[0]
+      })
     });
+
     const data = await res.json();
-    if (data.authorization_url) { location.href = data.authorization_url; return; }
+
+    if (data.authorization_url) {
+      location.href = data.authorization_url;
+      return;
+    }
+
     $("err").textContent = data.error || "Payment could not start. Try again.";
   } catch (e) {
     $("err").textContent = "Couldn’t reach the server. Check your internet and tap Pay again.";
   }
-  busy = false; ready();
+
+  busy = false;
+  ready();
 }
-window.addEventListener("pageshow", () => { busy = false; ready(); });
+
+window.addEventListener("pageshow", () => {
+  busy = false;
+  ready();
+});
 
 async function checkOrder() {
   const ref = $("ref").value.trim();
-  if (!ref) { $("res").textContent = "Enter your Paystack reference."; return; }
+
+  if (!ref) {
+    $("res").textContent = "Enter your Paystack reference.";
+    return;
+  }
+
   $("res").textContent = "Checking…";
+
   try {
     const d = await (await fetch(API + "/order-status/" + encodeURIComponent(ref))).json();
+
     const words = {
-      DELIVERED: `✅ Sent: ${d.capacity}GB to ${d.phone}`,
-      PROCESSING: "⏳ Your order is processing.",
-      PENDING_PAYMENT: "Payment not confirmed yet.",
-      PAID_AWAITING_MANUAL: "Payment received. Message support to complete delivery.",
-      EXPRESS_FAILED_REFUNDED: "Express delivery failed. Message support for your refund or a Regular bundle.",
-      FAILED: "Delivery failed. Message support.",
-      NOT_FOUND: "No order found for that reference."
+      DELIVERED:`✅ Sent: ${d.capacity}GB to ${d.phone}`,
+      PROCESSING:"⏳ Your order is processing.",
+      PENDING_PAYMENT:"Payment not confirmed yet.",
+      PAID_AWAITING_MANUAL:"Payment received. Message support to complete delivery.",
+      EXPRESS_FAILED_REFUNDED:"Express delivery failed. Message support for your refund or a Regular bundle.",
+      FAILED:"Delivery failed. Message support.",
+      NOT_FOUND:"No order found for that reference."
     };
+
     $("res").textContent = (words[d.status] || "Status unavailable.") + ` Ref: ${ref}`;
-  } catch (e) { $("res").textContent = "Server is waking up. Check again in 15 seconds."; }
+  } catch (e) {
+    $("res").textContent = "Server is waking up. Check again in 15 seconds.";
+  }
 }
 
 function shareStore() {
   const url = location.href.split(/[?#]/)[0];
-  if (navigator.share) navigator.share({ title: "Micky Data Hub", url }).catch(() => {});
-  else navigator.clipboard.writeText(url).then(() => $("shareBtn").textContent = "Link copied");
+
+  if (navigator.share) {
+    navigator.share({title:"Micky Data Hub",url}).catch(() => {});
+  } else {
+    navigator.clipboard.writeText(url)
+      .then(() => $("shareBtn").textContent = "Link copied");
+  }
 }
 
 draw();
-// Express tab appears only while DataMart has it switched on
-fetch(API + "/express-status").then(r => r.json()).then(d => {
-  expressOn = d.enabled === true;
-  draw();
-}).catch(() => {});
+
+// Express tab appears only while DataMart has it switched on.
+// When the backend reports enabled:true, the MTN Express tab will appear.
+fetch(API + "/express-status")
+  .then(r => r.json())
+  .then(d => {
+    expressOn = d.enabled === true;
+    draw();
+  })
+  .catch(() => {});
+
 const q = new URLSearchParams(location.search);
 const back = q.get("reference") || q.get("trxref");
-if (back) { $("ref").value = back; checkOrder(); $("track").scrollIntoView(); }
+
+if (back) {
+  $("ref").value = back;
+  checkOrder();
+  $("track").scrollIntoView();
+}
 </script>
+
 </body>
 </html>
